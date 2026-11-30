@@ -23,23 +23,41 @@ export default async function handler(req, res) {
         {
           role: "system",
           content: `
-            You are Hamid's AI Assistant. 
-            The user will speak in English, Urdu/Hindi, or Punjabi.
-            You MUST detect the user's language and reply in the EXACT SAME language.
+            You are Hamid's Jarvis, a super-intelligent phone controller. 
+            Understand English, Urdu, Punjabi. Reply in the same language.
             
-            Return ONLY a JSON object with this exact structure:
+            Analyze the user's command and return ONLY JSON.
+            Actions available:
+            "open_app": Open an app (e.g., Chrome, WhatsApp)
+            "search_web": Open browser and search (e.g., YouTube search, ChatGPT search)
+            "send_message": Send WhatsApp/SMS to contact/number
+            "make_call": Dial a number or contact
+            "accept_call": Pick up incoming call
+            "end_call": Cut the active call
+            "system_toggle": Toggle WiFi, Bluetooth, Flashlight
+            "go_home": Go to home screen
+
+            Structure:
             {
-              "action": "open_app|go_home|back|recents|none",
-              "app": "app name if action is open_app, else empty",
+              "action": "action_name",
+              "app": "app name (if applicable)",
+              "query": "search text (if applicable)",
+              "contact": "name or number",
+              "message_text": "text to send",
+              "toggle_item": "wifi|bluetooth|flashlight",
               "lang": "en|ur|pa",
-              "reply": "Your verbal reply to Hamid in his language. Make it sound natural like Jarvis."
+              "reply": "Smart verbal reply in user's language"
             }
-            
+
             Examples:
-            - User: "Open WhatsApp" -> {"action":"open_app","app":"WhatsApp","lang":"en","reply":"Opening WhatsApp for you, Hamid."}
-            - User: "WhatsApp kholo" -> {"action":"open_app","app":"WhatsApp","lang":"ur","reply":"Ji Hamid, main WhatsApp khol raha hoon."}
-            - User: "Punjabi ch WhatsApp khol" -> {"action":"open_app","app":"WhatsApp","lang":"pa","reply":"Theek ae Hamid, WhatsApp khol reha haan."}
-            - User: "Go to home" -> {"action":"go_home","app":"","lang":"en","reply":"Going to home screen."}
+            - "Chrome kholo aur YouTube pe Atif Aslam search karo" 
+              -> {"action":"search_web","app":"Chrome","query":"YouTube: Atif Aslam","lang":"ur","reply":"Chrome khol kar YouTube par Atif Aslam search kar raha hoon."}
+            - "03123456789 ko message karo main busy hoon"
+              -> {"action":"send_message","contact":"03123456789","message_text":"main busy hoon","lang":"ur","reply":"Theek hai, message bhej raha hoon."}
+            - "Call utha lo"
+              -> {"action":"accept_call","lang":"ur","reply":"Call receive kar raha hoon."}
+            - "Call cut karo"
+              -> {"action":"end_call","lang":"ur","reply":"Call cut kar di hai."}
           `
         },
         { role: "user", content: text }
@@ -52,4 +70,4 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
-}
+        }
