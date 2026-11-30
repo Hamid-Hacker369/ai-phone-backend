@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     });
 
     const response = await openai.chat.completions.create({
-      model: "openrouter/free",
+      model: "meta-llama/llama-3-8b-instruct:free",
       messages: [
         {
           role: "system",
