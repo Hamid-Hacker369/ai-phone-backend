@@ -1,9 +1,11 @@
 {
   "version": 2,
   "builds": [
-    { "src": "api/parse.js", "use": "@vercel/node" }
+    { "src": "api/parse.js", "use": "@vercel/node" },
+    { "src": "index.html", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/parse", "dest": "/api/parse.js" }
+    { "src": "/api/parse", "dest": "/api/parse.js" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
