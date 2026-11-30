@@ -273,47 +273,51 @@
             micBtn.addEventListener('click', startListening);
 
             recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                core.classList.remove('active');
-                loader.style.display = "none";
-                
-                addMessage(transcript, true);
-                statusText.innerText = "PROCESSING...";
+    const transcript = event.results[0][0].transcript;
+    core.classList.remove('active');
+    loader.style.display = "none";
+    
+    addMessage(transcript, true);
+    statusText.innerText = "PROCESSING...";
 
-                fetch('/api/parse', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: transcript })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    statusText.innerText = "Tap to Speak";
-                    
-                    // Data from backend now includes 'reply' and 'lang'
-                    const replyText = data.reply || "Done.";
-                    const replyLang = data.lang || "en";
+    // ⚡ INSTANT REPLY (Bina wait kiye turant bolega)
+    speak("Theek hai Hamid, main dekh raha hoon.", "ur");
+    statusText.innerText = "THINKING...";
 
-                    addMessage(replyText, false);
-                    speak(replyText, replyLang);
+    fetch('/api/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: transcript })
+    })
+    .then(res => res.json())
+    .then(data => {
+        statusText.innerText = "Tap to Speak";
+        
+        const replyText = data.reply || "Done.";
+        const replyLang = data.lang || "en";
 
-                    if(data.action === 'open_app') {
-                        // Optional: show extra text on screen
-                        // addMessage(`(App will open in APK)`, false);
-                    }
-                })
-                .catch(err => {
-                    loader.style.display = "none";
-                    statusText.innerText = "ERROR";
-                    addMessage("Connection to backend failed.", false);
-                });
-            };
+        // Jab AI ka asli jawab aayega, tab woh bolega
+        addMessage(replyText, false);
+        speak(replyText, replyLang);
 
-            recognition.onerror = (event) => {
-                core.classList.remove('active');
-                loader.style.display = "none";
-                statusText.innerText = "Tap to Speak";
-            };
+        // Naye actions ke liye screen pe status dikhana
+        if(data.action === 'send_message') {
+            setTimeout(() => { addMessage(`(System: Message sent to ${data.contact})`, false); }, 1000);
+        } 
+        else if(data.action === 'make_call' || data.action === 'accept_call' || data.action === 'end_call') {
+            setTimeout(() => { addMessage(`(System: Call action executed)`, false); }, 1000);
         }
+        else if(data.action === 'search_web') {
+            setTimeout(() => { addMessage(`(System: Searching ${data.query})`, false); }, 1000);
+        }
+    })
+    .catch(err => {
+        loader.style.display = "none";
+        statusText.innerText = "ERROR";
+        addMessage("Connection to backend failed.", false);
+        speak("Sorry Hamid, network issue.", "en");
+    });
+};
     </script>
 </body>
 </html>
