@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hamid AI - System</title>
+    <title>Hamid AI - Core</title>
     <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            background-color: #000;
+            background-color: #050000; /* Deep almost-black red */
             color: white;
             min-height: 100vh;
             display: flex;
@@ -19,44 +19,41 @@
             padding: 20px;
             font-family: 'Rajdhani', sans-serif;
             overflow: hidden;
-            position: relative;
         }
 
-        /* 🌌 Space / Nebula Background */
-        .space-bg {
+        /* 🌌 Background Nebula Glow */
+        body::before {
+            content: '';
             position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: 
-                radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.15) 0%, transparent 60%),
-                radial-gradient(circle at 20% 80%, rgba(100, 0, 0, 0.1) 0%, transparent 40%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150vw; height: 150vw;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.15) 0%, rgba(50, 0, 0, 0.1) 30%, transparent 70%);
             z-index: -2;
-            animation: bgPulse 5s infinite alternate;
+            pointer-events: none;
+            animation: slowSpin 30s linear infinite;
         }
 
-        @keyframes bgPulse {
-            0% { opacity: 0.7; }
-            100% { opacity: 1; }
-        }
+        @keyframes slowSpin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
 
-        /* 🚀 Top HUD / Status Panel */
+        /* 🚀 Top HUD Panel */
         .hud-panel {
             width: 100%;
             max-width: 420px;
-            background: rgba(10, 0, 0, 0.6);
+            background: rgba(15, 0, 0, 0.7);
             border: 1px solid rgba(255, 50, 50, 0.3);
             border-radius: 12px;
             padding: 15px 20px;
             backdrop-filter: blur(10px);
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.1), inset 0 0 15px rgba(255, 0, 0, 0.05);
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.15), inset 0 0 20px rgba(255, 0, 0, 0.1);
             margin-top: 10px;
-            text-align: left;
             position: relative;
             overflow: hidden;
         }
 
         .hud-panel::before {
             content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
-            background: #ff0000; box-shadow: 0 0 10px #ff0000;
+            background: #ff0000; box-shadow: 0 0 15px #ff0000;
         }
 
         .hud-status {
@@ -73,20 +70,27 @@
 
         .hud-status .dot {
             width: 8px; height: 8px; background: #ff0000; border-radius: 50%;
-            box-shadow: 0 0 8px #ff0000; animation: blink 1s infinite alternate;
+            box-shadow: 0 0 10px #ff0000; animation: blink 1s infinite alternate;
         }
 
-        @keyframes blink { 0% { opacity: 0.3; } 100% { opacity: 1; } }
+        @keyframes blink { 0% { opacity: 0.2; } 100% { opacity: 1; } }
 
         .hud-text {
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             font-weight: 700;
             color: #fff;
-            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+            text-shadow: 0 0 10px rgba(255,255,255,0.4);
             line-height: 1.2;
         }
 
-        /* 🔴 The Crimson Orb Area */
+        .hud-sub {
+            font-size: 0.95rem;
+            color: #aaa;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* 🔴 THE CORE ORB SYSTEM */
         .orb-area {
             position: relative;
             display: flex;
@@ -96,31 +100,31 @@
             width: 100%;
         }
 
-        /* Rings around the orb */
+        /* Rings */
         .ring {
             position: absolute;
             border-radius: 50%;
-            border: 1px solid rgba(255, 0, 0, 0.3);
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.1), inset 0 0 20px rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.1);
         }
 
-        .ring-1 { width: 260px; height: 260px; animation: spin 10s linear infinite; border-top-color: #ff0000; border-width: 2px; }
-        .ring-2 { width: 300px; height: 300px; animation: spinRev 15s linear infinite; border-bottom-color: #ff0000; }
-        .ring-3 { width: 340px; height: 340px; animation: spin 25s linear infinite; border-left-color: #ff0000; border-style: dashed; }
+        .ring-1 { width: 240px; height: 240px; animation: spin 8s linear infinite; border-top-color: #ff0000; border-width: 2px; }
+        .ring-2 { width: 280px; height: 280px; animation: spinRev 12s linear infinite; border-bottom-color: #ff0000; }
+        .ring-3 { width: 320px; height: 320px; animation: spin 20s linear infinite; border-left-color: #ff0000; border-style: dotted; }
 
         @keyframes spin { 100% { transform: rotate(360deg); } }
         @keyframes spinRev { 100% { transform: rotate(-360deg); } }
 
-        /* Main Glowing Orb */
+        /* The Glowing Core */
         .core-orb {
             width: 180px;
             height: 180px;
             border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #ff6666 0%, #cc0000 40%, #330000 80%, #000 100%);
+            background: radial-gradient(circle at 40% 40%, #ff4d4d 0%, #cc0000 40%, #330000 80%, #000 100%);
             box-shadow: 
-                0 0 60px rgba(255, 0, 0, 0.8),
-                0 0 120px rgba(255, 0, 0, 0.4),
-                inset 0 0 40px rgba(255, 100, 100, 0.5);
+                0 0 60px rgba(255, 0, 0, 0.9),
+                0 0 120px rgba(255, 0, 0, 0.5),
+                inset 0 0 40px rgba(255, 100, 100, 0.6);
             cursor: pointer;
             z-index: 10;
             transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -128,121 +132,131 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            overflow: hidden;
         }
 
-        /* Inner energy pulse */
-        .core-orb::after {
+        /* Particle Explosion Effect inside Orb */
+        .core-orb::before {
             content: '';
             position: absolute;
-            width: 100%; height: 100%;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 60%);
-            opacity: 0.5;
-            animation: innerPulse 2s infinite alternate;
+            width: 200%; height: 200%;
+            background-image: radial-gradient(circle, #fff 1px, transparent 1px), radial-gradient(circle, #ff9999 1px, transparent 1px);
+            background-size: 20px 20px, 30px 30px;
+            background-position: 0 0, 10px 10px;
+            opacity: 0.3;
+            animation: particleMove 5s linear infinite;
         }
 
-        @keyframes innerPulse { 0% { transform: scale(0.9); opacity: 0.3; } 100% { transform: scale(1.1); opacity: 0.7; } }
+        @keyframes particleMove {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
 
         .core-orb:active { transform: scale(0.95); }
 
         .core-orb.listening {
             box-shadow: 
                 0 0 100px rgba(255, 0, 0, 1),
-                0 0 200px rgba(255, 0, 0, 0.6),
-                inset 0 0 60px rgba(255, 255, 255, 0.8);
-            animation: listenPulse 1s infinite;
+                0 0 200px rgba(255, 0, 0, 0.8),
+                inset 0 0 60px rgba(255, 255, 255, 0.9);
+            animation: listenPulse 0.8s infinite;
         }
 
         @keyframes listenPulse {
             0% { transform: scale(1); }
-            50% { transform: scale(1.08); }
+            50% { transform: scale(1.1); }
             100% { transform: scale(1); }
         }
 
         .orb-icon {
             font-size: 3rem;
-            filter: drop-shadow(0 0 10px white);
+            filter: drop-shadow(0 0 15px white);
             z-index: 2;
-            opacity: 0.8;
         }
 
-        /* 🎛️ Bottom Controls (Glassmorphism) */
-        .control-bar {
+        /* 🎛️ Bottom Control Dock */
+        .control-dock {
             width: 100%;
-            max-width: 420px;
+            max-width: 400px;
+            background: rgba(15, 0, 0, 0.6);
+            border: 1px solid rgba(255, 50, 50, 0.3);
+            border-radius: 40px;
+            padding: 15px 25px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(255,0,0,0.05);
+            margin-bottom: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(20, 0, 0, 0.4);
-            border: 1px solid rgba(255, 50, 50, 0.2);
-            border-radius: 50px;
-            padding: 10px 20px;
-            backdrop-filter: blur(15px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            margin-bottom: 20px;
+            position: relative;
         }
 
-        .btn-icon {
+        /* Floating Mic Button */
+        .btn-main {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 75px; height: 75px;
+            background: #fff;
+            color: #000;
+            border: 4px solid rgba(255, 0, 0, 0.2);
+            border-radius: 50%;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.6), 0 10px 20px rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+            z-index: 20;
+        }
+
+        .btn-main:active { transform: translateX(-50%) scale(0.9); }
+
+        /* Side Buttons */
+        .btn-side {
             background: transparent;
             border: none;
             color: #ff8080;
-            font-size: 1.5rem;
-            cursor: pointer;
-            width: 50px; height: 50px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: 0.3s;
-        }
-
-        .btn-icon:hover { background: rgba(255, 0, 0, 0.2); color: white; }
-
-        .btn-mic-main {
-            width: 70px; height: 70px;
-            background: #fff;
-            color: #000;
-            border: none;
-            border-radius: 50%;
             font-size: 1.8rem;
             cursor: pointer;
-            box-shadow: 0 0 20px rgba(255,255,255,0.4), 0 0 40px rgba(255, 0, 0, 0.4);
+            width: 60px; height: 60px;
             display: flex;
             justify-content: center;
             align-items: center;
             transition: 0.3s;
-            transform: translateY(-5px); /* Floats above */
         }
 
-        .btn-mic-main:active { transform: translateY(0) scale(0.9); box-shadow: 0 0 10px rgba(255,255,255,0.4); }
+        .btn-side:hover { color: white; text-shadow: 0 0 10px red; }
 
         /* Loader */
         .loader {
             display: none;
-            width: 16px; height: 16px;
+            width: 20px; height: 20px;
             border: 2px solid rgba(255,255,255,0.2);
             border-radius: 50%;
             border-top-color: #ff0000;
             animation: spin 1s linear infinite;
-            margin-left: auto;
+            position: absolute;
+            top: 10px; right: 10px;
         }
 
     </style>
 </head>
 <body>
 
-    <div class="space-bg"></div>
-
     <!-- Top HUD -->
     <div class="hud-panel">
         <div class="hud-status">
-            <div class="dot"></div> System Status
+            <div class="dot"></div> Core System
         </div>
-        <div class="hud-text" id="statusTitle">Ready for Command</div>
-        <div class="hud-text" id="statusText" style="font-size: 0.9rem; color: #aaa; margin-top: 5px; font-weight: 500;">Tap the crimson orb to speak</div>
+        <div class="hud-text" id="statusTitle">SYSTEM ONLINE</div>
+        <div class="hud-sub" id="statusText">Tap the orb to initiate voice command</div>
     </div>
 
-    <!-- Center Orb -->
+    <!-- Center Orb Area -->
     <div class="orb-area">
         <div class="ring ring-1"></div>
         <div class="ring ring-2"></div>
@@ -254,13 +268,16 @@
     </div>
 
     <!-- Bottom Controls -->
-    <div class="control-bar">
-        <button class="btn-icon">⚙️</button>
-        <button class="btn-mic-main" id="micBtn">🎤</button>
-        <button class="btn-icon" style="position: relative;">
-            ⌨️
-            <div class="loader" id="loader" style="position: absolute; top: -10px; right: 0;"></div>
+    <div class="control-dock">
+        <button class="btn-side">⚙️</button>
+        
+        <!-- Floating Main Mic -->
+        <button class="btn-main" id="micBtn">
+            🎤
+            <div class="loader" id="loader"></div>
         </button>
+        
+        <button class="btn-side">⌨️</button>
     </div>
 
     <script>
@@ -273,8 +290,9 @@
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         
         if (!SpeechRecognition) {
-            statusTitle.innerText = "CRITICAL ERROR";
-            statusText.innerText = "Voice module not supported.";
+            statusTitle.innerText = "SYSTEM ERROR";
+            statusTitle.style.color = "#ff0000";
+            statusText.innerText = "Voice module not supported on this browser.";
         } else {
             const recognition = new SpeechRecognition();
             recognition.lang = 'hi-IN'; 
@@ -325,7 +343,7 @@
                     loader.style.display = "none";
                     statusTitle.innerText = "CONNECTION FAILED";
                     statusTitle.style.color = "#ff0000";
-                    statusText.innerText = "Network error. Check backend.";
+                    statusText.innerText = "Network error.";
                 });
             };
 
@@ -333,9 +351,10 @@
                 orb.classList.remove('listening');
                 statusTitle.innerText = "SYSTEM ERROR";
                 statusTitle.style.color = "#ff0000";
-                statusText.innerText = "Audio input failed. Try again.";
+                statusText.innerText = "Audio input failed.";
+                loader.style.display = "none";
             };
         }
     </script>
 </body>
-</html>
+        </html>
